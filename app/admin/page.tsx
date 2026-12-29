@@ -62,7 +62,6 @@ const tabs = [
   "Offers & repairs",
 ];
 export default function Admin() {
-  const [setup,setSetup]=useState(false);
   const [recovering,setRecovering]=useState(false);
   const [resetting,setResetting]=useState(false);
   const [data, D] = useState<any>(),
@@ -81,7 +80,6 @@ export default function Admin() {
       setResetting(true);
     const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
-        setSetup(false);
         setRecovering(false);
         setResetting(true);
         M("");
@@ -376,7 +374,6 @@ if(saved&&!saved.indiaImported){
                 await check(client.auth.updateUser({ password }));
                 await client.auth.signOut({ scope: "local" });
                 setResetting(false);
-                setSetup(false);
                 M("Password updated. Sign in with your new password.");
                 window.history.replaceState({}, "", "/admin/");
               } catch (error: any) {
@@ -384,15 +381,6 @@ if(saved&&!saved.indiaImported){
               } finally {
                 B(false);
               }
-              return;
-            }
-            if(setup){
-              B(true);
-              client.auth.signUp({email:String(f.get("email")).trim(),password:String(f.get("password"))})
-              .then(({error})=>{
-                if(error)M(error.message);
-                else {setSetup(false);M("Check your email to confirm your account. Then return here and sign in.")}
-              }).catch(()=>M("Unable to reach Supabase. Try again.")).finally(()=>B(false));
               return;
             }
             run(
@@ -413,7 +401,7 @@ if(saved&&!saved.indiaImported){
           <h2>Owner portal</h2>
           {configured ? (
             <>
-              <p>{resetting ? "Choose a new password for your account." : recovering ? "Enter your account email and we’ll send a password reset link if an account exists." : setup ? "Use the designated owner email and choose a password of at least 12 characters." : "Sign in to manage your store."}</p>
+              <p>{resetting ? "Choose a new password for your account." : recovering ? "Enter your account email and we’ll send a password reset link if an account exists." : "Sign in to manage your store."}</p>
               {!resetting && <label>
                 Email
                 <input
@@ -429,8 +417,8 @@ if(saved&&!saved.indiaImported){
                   type="password"
                   required
                   name="password"
-                  minLength={setup || resetting ? 12 : 1}
-                  autoComplete={setup || resetting ? "new-password" : "current-password"}
+                  minLength={resetting ? 12 : 1}
+                  autoComplete={resetting ? "new-password" : "current-password"}
                 />
               </label>}
               {resetting && <label>
@@ -451,10 +439,10 @@ if(saved&&!saved.indiaImported){
             </p>
           )}
           <button disabled={busy} className="primary">
-            {configured ? resetting ? "Update password" : recovering ? "Send reset email" : setup ? "Send confirmation email" : "Sign in" : "Open demo"} <ArrowRight size={17} />
+            {configured ? resetting ? "Update password" : recovering ? "Send reset email" : "Sign in" : "Open demo"} <ArrowRight size={17} />
           </button>
-          {configured && !resetting && !recovering && !setup && <button disabled={busy} type="button" onClick={()=>{setRecovering(true);M("")}}>Forgot password?</button>}
-          {configured && <button disabled={busy} type="button" onClick={()=>{setSetup(false);setRecovering(false);setResetting(false);M("");window.history.replaceState({}, "", "/admin/")}}>{setup || recovering || resetting ? "Back to sign in" : "First time? Set up owner access"}</button>}
+          {configured && !resetting && !recovering && <button disabled={busy} type="button" onClick={()=>{setRecovering(true);M("")}}>Forgot password?</button>}
+          {configured && (recovering || resetting) && <button disabled={busy} type="button" onClick={()=>{if(resetting&&client)void client.auth.signOut({scope:"local"});setRecovering(false);setResetting(false);M("");window.history.replaceState({}, "", "/admin/")}}>Back to sign in</button>}
           {status}
         </form>
       </div>
