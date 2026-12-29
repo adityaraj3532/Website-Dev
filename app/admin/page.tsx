@@ -63,6 +63,8 @@ const tabs = [
 ];
 export default function Admin() {
   const [setup,setSetup]=useState(false);
+  const [recovering,setRecovering]=useState(false);
+  const [resetting,setResetting]=useState(false);
   const [data, D] = useState<any>(),
     [edit, E] = useState<any>({}),
     [msg, M] = useState(""),
@@ -73,6 +75,20 @@ export default function Admin() {
   const [formCategory,setFormCategory]=useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, show] = useState<any>(null);
+  useEffect(() => {
+    if (!client) return;
+    if (new URLSearchParams(window.location.search).get("recovery") === "1")
+      setResetting(true);
+    const { data: { subscription } } = client.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setSetup(false);
+        setRecovering(false);
+        setResetting(true);
+        M("");
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
   useEffect(() => {
     if (!preview) return;
     dialog.current?.showModal();
@@ -300,7 +316,7 @@ export default function Admin() {
     return (
       <div className="portal login">
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
             if (!client) {
@@ -327,6 +343,46 @@ if(saved&&!saved.indiaImported){
                 );
               } catch {
                 M("Allow browser storage to try the demo.");
+              }
+              return;
+            }
+            if (recovering) {
+              B(true);
+              M("Sending reset email…");
+              try {
+                const redirectTo = `${window.location.origin}/admin/?recovery=1`;
+                await check(client.auth.resetPasswordForEmail(
+                  String(f.get("email")).trim(),
+                  { redirectTo },
+                ));
+                setRecovering(false);
+                M("If an account exists for that email, a password reset email has been sent.");
+              } catch (error: any) {
+                M(error.message || "Unable to send the reset email. Try again.");
+              } finally {
+                B(false);
+              }
+              return;
+            }
+            if (resetting) {
+              const password = String(f.get("password"));
+              if (password !== String(f.get("confirmPassword"))) {
+                M("The passwords do not match.");
+                return;
+              }
+              B(true);
+              M("Updating password…");
+              try {
+                await check(client.auth.updateUser({ password }));
+                await client.auth.signOut({ scope: "local" });
+                setResetting(false);
+                setSetup(false);
+                M("Password updated. Sign in with your new password.");
+                window.history.replaceState({}, "", "/admin/");
+              } catch (error: any) {
+                M(error.message || "Unable to update the password. Try the reset link again.");
+              } finally {
+                B(false);
               }
               return;
             }
@@ -357,8 +413,8 @@ if(saved&&!saved.indiaImported){
           <h2>Owner portal</h2>
           {configured ? (
             <>
-              <p>{setup ? "Use the designated owner email and choose a password of at least 12 characters." : "Sign in to manage your store."}</p>
-              <label>
+              <p>{resetting ? "Choose a new password for your account." : recovering ? "Enter your account email and we’ll send a password reset link if an account exists." : setup ? "Use the designated owner email and choose a password of at least 12 characters." : "Sign in to manage your store."}</p>
+              {!resetting && <label>
                 Email
                 <input
                   type="email"
@@ -366,16 +422,27 @@ if(saved&&!saved.indiaImported){
                   required
                   autoComplete="username"
                 />
-              </label>
-              <label>
+              </label>}
+              {!recovering && <label>
                 Password
                 <input
                   type="password"
                   required
                   name="password"
-                  minLength={setup?12:1} autoComplete={setup?"new-password":"current-password"}
+                  minLength={setup || resetting ? 12 : 1}
+                  autoComplete={setup || resetting ? "new-password" : "current-password"}
                 />
-              </label>
+              </label>}
+              {resetting && <label>
+                Confirm new password
+                <input
+                  type="password"
+                  required
+                  name="confirmPassword"
+                  minLength={12}
+                  autoComplete="new-password"
+                />
+              </label>}
             </>
           ) : (
             <p>
@@ -384,9 +451,10 @@ if(saved&&!saved.indiaImported){
             </p>
           )}
           <button disabled={busy} className="primary">
-            {configured ? setup ? "Send confirmation email" : "Sign in" : "Open demo"} <ArrowRight size={17} />
+            {configured ? resetting ? "Update password" : recovering ? "Send reset email" : setup ? "Send confirmation email" : "Sign in" : "Open demo"} <ArrowRight size={17} />
           </button>
-          {configured && <button disabled={busy} type="button" onClick={()=>{setSetup(!setup);M("")}}>{setup?"Back to sign in":"First time? Set up owner access"}</button>}
+          {configured && !resetting && !recovering && !setup && <button disabled={busy} type="button" onClick={()=>{setRecovering(true);M("")}}>Forgot password?</button>}
+          {configured && <button disabled={busy} type="button" onClick={()=>{setSetup(false);setRecovering(false);setResetting(false);M("");window.history.replaceState({}, "", "/admin/")}}>{setup || recovering || resetting ? "Back to sign in" : "First time? Set up owner access"}</button>}
           {status}
         </form>
       </div>
