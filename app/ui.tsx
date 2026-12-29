@@ -14,6 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { art, price } from "./data";
+import { useMarquee } from "./useMarquee";
 export function Header({ s }: any) {
   const [open, set] = useState(false),
     path = usePathname();
@@ -91,11 +92,11 @@ export function Header({ s }: any) {
     </header>
   );
 }
-export function Cards({ list }: any) {
+export function Cards({ list, horizontal = false, duplicate = false }: any) {
   return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className={horizontal ? "product-carousel-items" : "grid sm:grid-cols-2 lg:grid-cols-3 gap-5"} aria-hidden={duplicate || undefined}>
       {list.map((p: any) => (
-        <a className="card" href={"/products/details/?id=" + p.id} key={p.id}>
+        <a className={horizontal ? "card product-carousel-card" : "card"} href={"/products/details/?id=" + p.id} key={p.id} tabIndex={duplicate ? -1 : undefined}>
           <img alt={p.name} src={p.images?.[0] || art(p.category)} />
           <small>
             {p.example
@@ -127,6 +128,22 @@ export function Cards({ list }: any) {
           </div>
         </a>
       ))}
+    </div>
+  );
+}
+export function ProductCarousel({ list }: any) {
+  const { track, moving } = useMarquee(
+    list.length,
+    '.product-carousel-items:not([aria-hidden="true"])',
+  );
+  return (
+    <div className="product-carousel">
+      <div className="product-carousel-track" ref={track} role="region" aria-label="Published products">
+        <div className={"product-carousel-marquee" + (moving ? " moving" : "")} style={{ animationDuration: `${Math.max(18, list.length * 5)}s` }}>
+          <Cards list={list} horizontal />
+          {moving && <Cards list={list} horizontal duplicate />}
+        </div>
+      </div>
     </div>
   );
 }

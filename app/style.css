@@ -264,6 +264,41 @@ h3 {
 .card h3 {
   margin: 9px 0 16px;
 }
+.product-carousel-track {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+.product-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.product-carousel-marquee {
+  display: flex;
+  width: max-content;
+}
+.product-carousel-marquee.moving {
+  animation-name: product-marquee;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.product-carousel:hover .product-carousel-marquee.moving,
+.product-carousel:focus-within .product-carousel-marquee.moving,
+.deal-carousel-track:hover .product-carousel-marquee.moving,
+.deal-carousel-track:focus-within .product-carousel-marquee.moving {
+  animation-play-state: paused;
+}
+.product-carousel-items {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 20px;
+  padding: 2px 20px 12px 2px;
+}
+.product-carousel-card {
+  flex: 0 0 clamp(235px, 27vw, 310px);
+}
+@keyframes product-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
 .filters,
 form {
   display: flex;
@@ -899,6 +934,9 @@ main h1,
   color: #1157bf;
 }
 @media (max-width: 767px) {
+  .product-carousel-card {
+    flex-basis: min(80vw, 320px);
+  }
   .product-row {
     grid-template-columns: 30% minmax(0, 1fr);
     gap: 10px;
@@ -933,6 +971,23 @@ main h1,
   }
   .portal .tabs {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-carousel-track {
+    overflow-x: auto;
+  }
+  .product-carousel-marquee {
+    animation: none;
+  }
+  .product-carousel-items[aria-hidden="true"] {
+    display: none;
+  }
+  .deal-carousel-track {
+    overflow-x: auto;
+  }
+  .deal-carousel-items[aria-hidden="true"] {
+    display: none;
   }
 }
 .detail .gallery {
@@ -1072,11 +1127,14 @@ main h1,
   background: linear-gradient(145deg, #ffdf00, #ffb72f);
   border-radius: 18px;
 }
-.deal-shelf > div {
+.deal-carousel-track {
+  overflow: hidden;
+}
+.deal-carousel-items {
   display: flex;
   gap: 14px;
-  overflow: auto;
-  padding: 14px 0;
+  flex: 0 0 auto;
+  padding: 14px 14px 14px 0;
 }
 .deal-shelf a {
   border-radius: 12px;

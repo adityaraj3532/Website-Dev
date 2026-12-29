@@ -3,7 +3,7 @@ import {useStore} from "./live";
 import {Find} from "./find"
 import { Promotions } from "./promos";
 import { shop, maps, read, art, base } from "./data";
-import { Cards } from "./ui";
+import { Cards, ProductCarousel } from "./ui";
 import Visit from "./visit";
 import {
   ArrowRight,
@@ -15,8 +15,9 @@ import {
 } from "lucide-react";
 export default function StoreView(){
  const {s,c,p,ready}=useStore();
- const featured=p.filter(item=>item.featured && item.published);
- const laptops=featured.filter(item=>item.category==="Laptops");
+ const published=p.filter(item=>item.published);
+ const featured=published.filter(item=>item.featured);
+ const laptops=published.filter(item=>item.category==="Laptops");
   return (
     <>
       <form action="/products/" className="wrap quickfind" role="search">
@@ -103,11 +104,23 @@ export default function StoreView(){
             <Cards list={featured.slice(0,12)} />
           </>
         )}
+        {published.length > 0 && (
+          <>
+            <div className="title mt-14 flex items-end justify-between gap-4">
+              <div>
+                <h2>Products</h2>
+                <p>Explore products currently listed by Dev Computer.</p>
+              </div>
+              <a href="/products/">View all products <ArrowRight /></a>
+            </div>
+            <ProductCarousel list={published} />
+          </>
+        )}
         {laptops.length > 0 && <p className="mt-4"><a href="/products/?category=Laptops">Explore all laptops →</a></p>}
-        {p.some(item=>!item.featured) && (
+        {published.some(item=>!item.featured) && (
           <>
             <h2 className="mt-14 mb-6">Explore the range</h2>
-            <Cards list={p.filter(item=>!item.featured).slice(0,3)} />
+            <Cards list={published.filter(item=>!item.featured).slice(0,3)} />
           </>
         )}
       </section>
