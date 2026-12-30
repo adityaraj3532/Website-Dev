@@ -1,8 +1,9 @@
 "use client";
+import { useEffect, useRef } from "react";
 import {useStore} from "./live";
 import {Find} from "./find"
 import { Promotions } from "./promos";
-import { shop, maps, read, art, base } from "./data";
+import { shop, maps, read, base } from "./data";
 import { Cards, ProductCarousel } from "./ui";
 import Visit from "./visit";
 import {
@@ -12,9 +13,25 @@ import {
   CreditCard,
   Headset,
   ArrowUpRight,
+  ChevronDown,
 } from "lucide-react";
 export default function StoreView(){
  const {s,c,p,ready}=useStore();
+ const categoryMenuRef=useRef<HTMLDetailsElement>(null);
+ useEffect(()=>{
+  const closeOnOutside=(event:PointerEvent)=>{
+   if(!categoryMenuRef.current?.contains(event.target as Node)) categoryMenuRef.current?.removeAttribute("open");
+  };
+  const closeOnEscape=(event:KeyboardEvent)=>{
+   if(event.key==="Escape") categoryMenuRef.current?.removeAttribute("open");
+  };
+  document.addEventListener("pointerdown",closeOnOutside);
+  document.addEventListener("keydown",closeOnEscape);
+  return ()=>{
+   document.removeEventListener("pointerdown",closeOnOutside);
+   document.removeEventListener("keydown",closeOnEscape);
+  };
+ },[]);
  const published=p.filter(item=>item.published);
  const featured=published.filter(item=>item.featured);
  const laptops=published.filter(item=>item.category==="Laptops");
@@ -75,27 +92,6 @@ export default function StoreView(){
         <Promotions items={p} store={s} />
       </section>
       <section className="wrap blockspace">
-        <div className="title">
-          <h2>Shop by category</h2>
-          <a href="/products/">
-            View all products <ArrowRight />
-          </a>
-        </div>
-        <div className="grid md:grid-cols-3 gap-5">
-          {c.map(({ name }) => (
-            <a
-              key={name}
-              className="category"
-              href={"/products/?category=" + encodeURIComponent(name)}
-            >
-              <div>
-                <h3>{name}</h3>
-                <ArrowRight />
-              </div>
-              <img src={art(name)} alt="" />
-            </a>
-          ))}
-        </div>
         {ready && !p.length && <p className="mt-8">Our online catalog is being updated. <a className="text-blue-700" href={"tel:"+s.phone}>Call for prices and availability</a>.</p>}
         {featured.length > 0 && (
           <>
@@ -111,7 +107,23 @@ export default function StoreView(){
                 <h2>Products</h2>
                 <p>Explore products currently listed by Dev Computer.</p>
               </div>
-              <a href="/products/">View all products <ArrowRight /></a>
+              <div className="category-actions">
+                {c.length > 0 && (
+                  <details ref={categoryMenuRef} className="category-menu">
+                    <summary>
+                      Browse categories <ChevronDown aria-hidden="true" size={17} />
+                    </summary>
+                    <div className="category-options">
+                      {c.map(({ name }) => (
+                        <a key={name} href={"/products/?category=" + encodeURIComponent(name)}>
+                          {name}<ArrowRight aria-hidden="true" size={16} />
+                        </a>
+                      ))}
+                    </div>
+                  </details>
+                )}
+                <a href="/products/">View all products <ArrowRight /></a>
+              </div>
             </div>
             <ProductCarousel list={published} />
           </>
