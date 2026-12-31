@@ -336,9 +336,19 @@ h3 {
   margin: 9px 0 16px;
 }
 .product-carousel-track {
-  overflow: hidden;
+  overflow-x: auto;
   scrollbar-width: none;
 }
+.product-carousel-track.is-looping { overflow: hidden; }
+.product-carousel-track.native-product-track {
+  overflow-x: auto;
+  touch-action: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.product-carousel-track { touch-action: pan-y; cursor: grab; }
+.product-carousel-track.is-dragging { cursor: grabbing; user-select: none; }
+.product-carousel-track.is-paused .product-carousel-marquee.moving { animation-play-state: paused; }
 .product-carousel-track::-webkit-scrollbar {
   display: none;
 }
@@ -351,12 +361,10 @@ h3 {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.product-carousel:focus-within .product-carousel-marquee.moving,
 .deal-carousel-track:focus-within .product-carousel-marquee.moving {
   animation-play-state: paused;
 }
 @media (hover: hover) and (pointer: fine) {
-  .product-carousel:hover .product-carousel-marquee.moving,
   .deal-carousel-track:hover .product-carousel-marquee.moving {
     animation-play-state: paused;
   }
@@ -1029,9 +1037,11 @@ main h1,
   .product-carousel-track {
     overflow-x: auto;
   }
-  .product-carousel-marquee {
+  .product-carousel-marquee,
+  .product-carousel-marquee.moving {
     animation: none;
   }
+  .product-carousel-track.is-looping { overflow-x: auto; }
   .product-carousel-items[aria-hidden="true"] {
     display: none;
   }
@@ -1393,6 +1403,8 @@ body:has(.compare-tray) footer { margin-bottom: 90px; }
 .spotlight-heading, .spotlight-controls { display: flex; align-items: center; gap: 10px; }
 .spotlight-heading { justify-content: space-between; margin-bottom: 20px; }
 .spotlight-body { position: relative; }
+.product-carousel { position: relative; }
+.product-carousel-controls { z-index: 2; }
 .spotlight-controls {
   position: absolute;
   inset: 0 -20px;

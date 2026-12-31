@@ -22,6 +22,8 @@ import {
   Pencil,
   Trash2,
   ArrowRight,
+  AlertCircle,
+  X,
 } from "lucide-react";
 import "./portal.css";
 const client = typeof window === "undefined" ? null : db();
@@ -74,6 +76,18 @@ export default function Admin() {
   const [formCategory,setFormCategory]=useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [preview, show] = useState<any>(null);
+  const [errorToast, setErrorToast] = useState<{ message: string } | null>(null);
+  const [productError, setProductError] = useState("");
+  const [discountRequired, setDiscountRequired] = useState(false);
+  const productErrorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (productError) productErrorRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [productError]);
+  useEffect(() => {
+    if (!errorToast) return;
+    const timer = setTimeout(() => setErrorToast(null), 7000);
+    return () => clearTimeout(timer);
+  }, [errorToast]);
   useEffect(() => {
     if (!client) return;
     if (new URLSearchParams(window.location.search).get("recovery") === "1")
@@ -99,6 +113,8 @@ export default function Admin() {
       published:f.has("published"), images:[...f.getAll("keep"), ...urls], urls});
   }
   function go(p: string, item: any = {}) {
+    setProductError("");
+    setDiscountRequired(Number(item.discount) > 0);
     P(p);
     E(item);
     setFormCategory(item.category || "");
@@ -151,11 +167,12 @@ export default function Admin() {
       }
       M(message);
     } catch (e: any) {
-      M(
-        e.name === "QuotaExceededError"
+      const message = e.name === "QuotaExceededError"
           ? "Browser storage full. Use smaller demo photos."
-          : e.message,
-      );
+          : e.message || "Could not save changes. Please try again.";
+      M(data ? "" : message);
+      if (page === "Add product" || page === "Edit product") setProductError(message);
+      else if (data) setErrorToast({ message });
     } finally {
       B(false);
     }
@@ -220,6 +237,12 @@ export default function Admin() {
   function save(ev: any) {
     ev.preventDefault();
     const f = new FormData(ev.currentTarget);
+    if (Number(f.get("discount")) > 0 && !Number(f.get("price"))) {
+      const message = "Enter a selling price for discounted items.";
+      M("");
+      setProductError(message);
+      return;
+    }
     run(
       async (copy) => {
         const row: any = {
@@ -449,6 +472,13 @@ if(saved&&!saved.indiaImported){
     );
   return (
     <div className="portal">
+      {errorToast && (
+        <div className="portal-error-toast" role="alert">
+          <AlertCircle size={22} aria-hidden="true" />
+          <div><b>Could not save</b><span>{errorToast.message}</span></div>
+          <button type="button" aria-label="Dismiss error" onClick={() => setErrorToast(null)}><X size={18} /></button>
+        </div>
+      )}
       <div className="wrap">
         <div className="bar">
           <b>Owner portal</b>
@@ -722,9 +752,21 @@ if(saved&&!saved.indiaImported){
               <button className="primary">Save shop details</button>
             </form>
           ) : (
-            <form className="editor" onSubmit={save}>
+            <form className="editor" onSubmit={save} onChangeCapture={e => {
+              setProductError("");
+              const field = e.target as HTMLInputElement;
+              if (field.name === "discount") setDiscountRequired(Number(field.value) > 0);
+            }} onInvalidCapture={e => {
+              e.preventDefault();
+              const field = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+              const label = field.name === "category" ? "Category" : labels[field.name] || titles[field.name] || field.name;
+              setProductError(field.name === "price" && discountRequired && !field.value
+                ? "Enter a selling price for discounted items."
+                : `${label}: ${field.validationMessage}`);
+            }}>
+              <small className="wide required-note"><span className="required-star">*</span> Required field</small>
               <label>
-                Category
+                Category <span className="required-star" aria-hidden="true">*</span>
                 <select required name="category" value={formCategory} onChange={e=>setFormCategory(e.target.value)}>
                   <option value="">Choose category</option>
                   {data.categories.map((c: any) => (
@@ -747,6 +789,7 @@ if(saved&&!saved.indiaImported){
                 .map((k) => (
                   <label key={k}>
                     {titles[k] || labels[k] || k}
+                    {(k === "name" || (k === "price" && discountRequired)) && <span className="required-star" aria-hidden="true"> *</span>}
                     {k === "specifications" ? (
                       <textarea
                         name={k}
@@ -757,7 +800,7 @@ if(saved&&!saved.indiaImported){
                       <input
                         key={k==="brand" ? formCategory : k}
                         list={k==="brand" ? "category-brands" : choices[k] && formCategory.toLowerCase()==="laptops" ? "opts-" + k : undefined}
-                        required={k === "name"}
+                        required={k === "name" || (k === "price" && discountRequired)}
                         name={k}
                         type={
                           ["price", "discount"].includes(k) ? "number" : "text"
@@ -836,6 +879,7 @@ if(saved&&!saved.indiaImported){
                 <small>(Shop Spotlight)</small>
               </label>
               <button type="button" className="wide" style={{background:"#e7f0ff",color:"#134fbf"}} onClick={e=>previewForm(e.currentTarget.form!)}>Preview changes</button>
+              {productError && <div ref={productErrorRef} className="wide product-form-error" role="alert"><AlertCircle size={20} aria-hidden="true" />{productError}</div>}
               <button type="button" onClick={() => go("Products")}>
                 Cancel
               </button>

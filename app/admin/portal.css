@@ -181,6 +181,42 @@
   top: 6px;
   z-index: 2;
 }
+.portal .portal-error-toast {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(390px, calc(100vw - 32px));
+  padding: 15px;
+  border: 1px solid #ef8c8c;
+  border-left: 4px solid #c62828;
+  border-radius: 12px;
+  background: #fff1f1;
+  color: #8d1b1b;
+  box-shadow: 0 8px 26px #5b17172b;
+}
+.portal-error-toast > svg { flex: none; color: #c62828; }
+.portal .product-form-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #ef8c8c;
+  border-radius: 9px;
+  background: #fff1f1;
+  color: #8d1b1b;
+  font-weight: 600;
+}
+.portal .required-star { color: #c62828; font-weight: 800; }
+.portal .required-note { color: #53647e; font-size: 13px; }
+.product-form-error svg { flex: none; color: #c62828; }
+.portal-error-toast > div { flex: 1; }
+.portal-error-toast b, .portal-error-toast span { display: block; }
+.portal-error-toast span { margin-top: 3px; font-size: 14px; }
+.portal .portal-error-toast button { padding: 4px; color: #8d1b1b; }
 @media (max-width: 990px) {
   .portal article {
     grid-template-columns: 60px 1fr 1fr;

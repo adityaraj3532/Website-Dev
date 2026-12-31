@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Wrench, ArrowRight, Phone, MessageCircle } from "lucide-react";
 import { art, price } from "./data";
-import { useMarquee } from "./useMarquee";
+import { NativeCarousel } from "./native-carousel";
 export const promoDefaults = {
   service_status: "Call to confirm",
   service_note: "",
@@ -120,10 +120,6 @@ export function Promotions({ store, items, full = false }: any) {
   const featured = deals.length
     ? deals
     : list.filter((p: any) => p.stock !== false).slice(0, 6);
-  const { track: dealTrack, moving: dealsMoving, duration: dealDuration } = useMarquee(
-    featured.length,
-    '.deal-carousel-items:not([aria-hidden="true"])',
-  );
   const dealCards = (duplicate = false) => (
     <div className="deal-carousel-items" aria-hidden={duplicate || undefined}>
       {featured.map((p: any) => (
@@ -172,12 +168,11 @@ export function Promotions({ store, items, full = false }: any) {
       {(full || deals.length > 0) && featured.length > 0 && (
         <div className="deal-shelf">
           <h3>{deals.length ? "Discounted products" : "Explore products"}</h3>
-          <div className="deal-carousel-track" ref={dealTrack} role="region" aria-label={deals.length ? "Discounted products" : "Explore products"}>
-            <div className={"product-carousel-marquee" + (dealsMoving ? " moving" : "")} style={{ animationDuration: `${dealDuration}s` }}>
-              {dealCards()}
-              {dealsMoving && dealCards(true)}
-            </div>
-          </div>
+          <NativeCarousel count={featured.length}
+            groupSelector={'.deal-carousel-items:not([aria-hidden="true"])'}
+            cardSelector=".deal-carousel-items a"
+            label={deals.length ? "Discounted products" : "Explore products"}
+            renderGroup={dealCards} />
         </div>
       )}
     </div>

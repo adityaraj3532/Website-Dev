@@ -15,7 +15,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { art, price } from "./data";
-import { useMarquee } from "./useMarquee";
+import { NativeCarousel } from "./native-carousel";
 import { CompareButton } from "./compare-ui";
 export function Header({ s }: any) {
   const [open, set] = useState(false),
@@ -134,19 +134,11 @@ export function Cards({ list, horizontal = false, duplicate = false }: any) {
   );
 }
 export function ProductCarousel({ list }: any) {
-  const { track, moving, duration } = useMarquee(
-    list.length,
-    '.product-carousel-items:not([aria-hidden="true"])',
-  );
   return (
-    <div className="product-carousel">
-      <div className="product-carousel-track" ref={track} role="region" aria-label="Published products">
-        <div className={"product-carousel-marquee" + (moving ? " moving" : "")} style={{ animationDuration: `${duration}s` }}>
-          <Cards list={list} horizontal />
-          {moving && <Cards list={list} horizontal duplicate />}
-        </div>
-      </div>
-    </div>
+    <NativeCarousel count={list.length}
+      groupSelector={'.product-carousel-items:not([aria-hidden="true"])'}
+      cardSelector=".product-carousel-card" label="Published products" arrows
+      renderGroup={duplicate => <Cards list={list} horizontal duplicate={duplicate} />} />
   );
 }
 export function SpotlightCarousel({ list }: { list: any[] }) {
