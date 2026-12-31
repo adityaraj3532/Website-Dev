@@ -754,11 +754,13 @@ if(saved&&!saved.indiaImported){
           ) : (
             <form className="editor" onSubmit={save} onChangeCapture={e => {
               setProductError("");
-              const field = e.target as HTMLInputElement;
-              if (field.name === "discount") setDiscountRequired(Number(field.value) > 0);
+              const field = e.target;
+              if (field instanceof HTMLInputElement && field.name === "discount")
+                setDiscountRequired(Number(field.value) > 0);
             }} onInvalidCapture={e => {
               e.preventDefault();
-              const field = e.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+              const field = e.target;
+              if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement)) return;
               const label = field.name === "category" ? "Category" : labels[field.name] || titles[field.name] || field.name;
               setProductError(field.name === "price" && discountRequired && !field.value
                 ? "Enter a selling price for discounted items."
