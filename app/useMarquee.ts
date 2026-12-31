@@ -8,10 +8,11 @@ export function useMarquee(
 ) {
   const track = useRef<HTMLDivElement>(null);
   const [moving, setMoving] = useState(false);
+  const [duration, setDuration] = useState(18);
 
   useEffect(() => {
     const container = track.current;
-    if (!container || itemCount < minItems) {
+    if (!container || itemCount < 2) {
       setMoving(false);
       return;
     }
@@ -22,8 +23,12 @@ export function useMarquee(
       return;
     }
 
-    const measure = () =>
-      setMoving(itemCount >= minItems && content.scrollWidth > container.clientWidth + 32);
+    const measure = () => {
+      const minimum = container.clientWidth <= 600 ? 2 : minItems;
+      setMoving(itemCount >= minimum && content.scrollWidth > container.clientWidth + 1);
+      // Both carousels travel at the same number of pixels per second.
+      setDuration(content.scrollWidth / 60);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(container);
     observer.observe(content);
@@ -31,5 +36,5 @@ export function useMarquee(
     return () => observer.disconnect();
   }, [itemCount, contentSelector, minItems]);
 
-  return { track, moving };
+  return { track, moving, duration };
 }

@@ -6,7 +6,7 @@ export default function StoreView(){
  const {s,c,p}=useStore();
   return (
     <section className="wrap blockspace">
-      <h1>Products</h1>
+      <div className="catalog-heading"><h1>Products</h1><a className="compare-button" href="/compare/">Compare products</a></div>
       <Catalog
         phone={s.phone}
         list={p}

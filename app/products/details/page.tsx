@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { ReviewSection } from "../../reviews";
 import { ShieldCheck } from "lucide-react";
 import { Gallery } from "../../ui";
+import { CompareButton } from "../../compare-ui";
 export default function Details(){
  const {p:list,s}=useStore();
  const id=new URLSearchParams(window.location.search).get("id");
@@ -107,6 +108,7 @@ export default function Details(){
               ),
           )}
           <div className="actions">
+            <CompareButton id={p.id} />
             <a className="btn" href={wa(s, p)}>
               Enquire on WhatsApp
             </a>

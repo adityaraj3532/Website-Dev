@@ -3,7 +3,7 @@ import {Find,rank} from "./find"
 import { Stock } from "./promos";
 import { Rating, useRows } from "./reviews";
 import { choices, titles, value } from "./laptops";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   Phone,
@@ -12,9 +12,11 @@ import {
   X,
   SlidersHorizontal,
   ChevronRight,
+  ChevronLeft,
 } from "lucide-react";
 import { art, price } from "./data";
 import { useMarquee } from "./useMarquee";
+import { CompareButton } from "./compare-ui";
 export function Header({ s }: any) {
   const [open, set] = useState(false),
     path = usePathname();
@@ -132,19 +134,60 @@ export function Cards({ list, horizontal = false, duplicate = false }: any) {
   );
 }
 export function ProductCarousel({ list }: any) {
-  const { track, moving } = useMarquee(
+  const { track, moving, duration } = useMarquee(
     list.length,
     '.product-carousel-items:not([aria-hidden="true"])',
   );
   return (
     <div className="product-carousel">
       <div className="product-carousel-track" ref={track} role="region" aria-label="Published products">
-        <div className={"product-carousel-marquee" + (moving ? " moving" : "")} style={{ animationDuration: `${Math.max(18, list.length * 5)}s` }}>
+        <div className={"product-carousel-marquee" + (moving ? " moving" : "")} style={{ animationDuration: `${duration}s` }}>
           <Cards list={list} horizontal />
           {moving && <Cards list={list} horizontal duplicate />}
         </div>
       </div>
     </div>
+  );
+}
+export function SpotlightCarousel({ list }: { list: any[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ previous: false, next: false });
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const update = () => setEdges({
+      previous: el.scrollLeft > 2,
+      next: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
+    });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => { observer.disconnect(); el.removeEventListener("scroll", update); };
+  }, [list.length]);
+  function move(direction: number) {
+    const el = track.current;
+    const card = el?.querySelector<HTMLElement>(".product-carousel-card");
+    if (!el || !card) return;
+    const gap = parseFloat(getComputedStyle(card.parentElement!).gap) || 0;
+    el.scrollBy({ left: direction * (card.offsetWidth + gap),
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+  return (
+    <section className="spotlight-carousel" aria-label="Shop spotlight">
+      <div className="spotlight-heading">
+        <div><h2>Shop spotlight</h2><p>Selected by Dev Computer</p></div>
+      </div>
+      <div className="spotlight-body">
+        <div className="spotlight-track" ref={track} tabIndex={0} aria-label="Spotlight products">
+          <Cards list={list} horizontal />
+        </div>
+        <div className="spotlight-controls">
+          <button type="button" aria-label="Previous spotlight product" disabled={!edges.previous} onClick={() => move(-1)}><ChevronLeft /></button>
+          <button type="button" aria-label="Next spotlight product" disabled={!edges.next} onClick={() => move(1)}><ChevronRight /></button>
+        </div>
+      </div>
+    </section>
   );
 }
 function Group({
@@ -197,7 +240,8 @@ function Rows({ list }: any) {
   return (
     <div className="listing">
       {list.slice(0,limit).map((p: any) => (
-        <a className="product-row" key={p.id} href={"/products/details/?id=" + p.id}>
+        <div className="product-row-wrap" key={p.id}>
+        <a className="product-row" href={"/products/details/?id=" + p.id}>
           <img alt={p.name} src={p.images?.[0] || art(p.category)} />
           <div>
             <small>
@@ -241,6 +285,8 @@ function Rows({ list }: any) {
             <span>View details →</span>
           </div>
         </a>
+        {p.published !== false && <div className="product-row-compare"><CompareButton id={p.id} /></div>}
+        </div>
       ))}
     {limit<list.length&&<button className="btn mx-auto my-5" onClick={()=>more(limit+20)}>Show more products ({list.length-limit} remaining)</button>}</div>
   );

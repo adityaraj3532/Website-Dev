@@ -4,7 +4,7 @@ import {useStore} from "./live";
 import {Find} from "./find"
 import { Promotions } from "./promos";
 import { shop, maps, read, base } from "./data";
-import { Cards, ProductCarousel } from "./ui";
+import { ProductCarousel, SpotlightCarousel } from "./ui";
 import Visit from "./visit";
 import {
   ArrowRight,
@@ -94,11 +94,7 @@ export default function StoreView(){
       <section className="wrap blockspace">
         {ready && !p.length && <p className="mt-8">Our online catalog is being updated. <a className="text-blue-700" href={"tel:"+s.phone}>Call for prices and availability</a>.</p>}
         {featured.length > 0 && (
-          <>
-            <h2 className="mt-14 mb-6">Shop spotlight</h2>
-            <p>Selected by Dev Computer</p>
-            <Cards list={featured.slice(0,12)} />
-          </>
+          <SpotlightCarousel list={featured} />
         )}
         {published.length > 0 && (
           <>
@@ -129,12 +125,6 @@ export default function StoreView(){
           </>
         )}
         {laptops.length > 0 && <p className="mt-4"><a href="/products/?category=Laptops">Explore all laptops →</a></p>}
-        {published.some(item=>!item.featured) && (
-          <>
-            <h2 className="mt-14 mb-6">Explore the range</h2>
-            <Cards list={published.filter(item=>!item.featured).slice(0,3)} />
-          </>
-        )}
       </section>
       <Visit />
     </>

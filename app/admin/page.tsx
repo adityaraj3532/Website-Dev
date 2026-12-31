@@ -833,7 +833,7 @@ if(saved&&!saved.indiaImported){
               </label>
               <label className="wide">
                 <input name="featured" type="checkbox" defaultChecked={edit.featured}/> Feature on homepage
-                <small>Featured products appear on the homepage once published.</small>
+                <small>(Shop Spotlight)</small>
               </label>
               <button type="button" className="wide" style={{background:"#e7f0ff",color:"#134fbf"}} onClick={e=>previewForm(e.currentTarget.form!)}>Preview changes</button>
               <button type="button" onClick={() => go("Products")}>

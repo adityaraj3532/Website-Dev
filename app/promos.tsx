@@ -120,7 +120,7 @@ export function Promotions({ store, items, full = false }: any) {
   const featured = deals.length
     ? deals
     : list.filter((p: any) => p.stock !== false).slice(0, 6);
-  const { track: dealTrack, moving: dealsMoving } = useMarquee(
+  const { track: dealTrack, moving: dealsMoving, duration: dealDuration } = useMarquee(
     featured.length,
     '.deal-carousel-items:not([aria-hidden="true"])',
   );
@@ -173,7 +173,7 @@ export function Promotions({ store, items, full = false }: any) {
         <div className="deal-shelf">
           <h3>{deals.length ? "Discounted products" : "Explore products"}</h3>
           <div className="deal-carousel-track" ref={dealTrack} role="region" aria-label={deals.length ? "Discounted products" : "Explore products"}>
-            <div className={"product-carousel-marquee" + (dealsMoving ? " moving" : "")} style={{ animationDuration: `${Math.max(18, featured.length * 5)}s` }}>
+            <div className={"product-carousel-marquee" + (dealsMoving ? " moving" : "")} style={{ animationDuration: `${dealDuration}s` }}>
               {dealCards()}
               {dealsMoving && dealCards(true)}
             </div>

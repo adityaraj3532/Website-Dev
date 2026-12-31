@@ -3,6 +3,7 @@ import {useStore} from "./live";
 import { shop, base, maps } from "./data";
 import { Header } from "./ui";
 import { MapPin, Phone, Clock3, Mail } from "lucide-react";
+import { CompareTray } from "./compare-ui";
 function Json({ value }: any) {
   return (
     <script
@@ -57,4 +58,5 @@ export default function Shell({children}:any){
             <a href="/contact/">Contact</a>
           </div>
         </footer>
+        <CompareTray />
 </>}
